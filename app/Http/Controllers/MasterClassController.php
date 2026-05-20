@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\MasterClass;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,11 +60,6 @@ class MasterClassController extends Controller
 
             'description.required' => 'Введите описание мастер-класса.',
 
-            'price.required' => 'Введите стоимость мастер-класса.',
-            'price.integer' => 'Стоимость мастер-класса должна быть целым числом.',
-            'price.min' => 'Стоимость мастер-класса должна быть больше 0.',
-            'price.max' => 'Стоимость мастер-класса не должна превышать 100000 рублей.',
-
             'class_date.required' => 'Выберите дату.',
             'class_date.date' => 'Введите корректную дату.',
             'class_date.after_or_equal' => 'Нельзя выбрать прошедшую дату.',
@@ -74,14 +70,23 @@ class MasterClassController extends Controller
             'capacity.required' => 'Укажите количество человек.',
             'capacity.integer' => 'Количество человек должно быть числом.',
             'capacity.min' => 'Количество человек должно быть не меньше 1.',
+
+            'price.required' => 'Введите стоимость мастер-класса.',
+            'price.integer' => 'Стоимость мастер-класса должна быть целым числом.',
+            'price.min' => 'Стоимость мастер-класса должна быть больше 0.',
+            'price.max' => 'Стоимость мастер-класса не должна превышать 100000 рублей.',
         ]);
 
-        $isBusy = MasterClass::where('class_date', $validated['class_date'])
+        $classDate = Carbon::parse($validated['class_date'])->toDateString();
+
+        $isBusy = MasterClass::query()
+            ->whereDate('class_date', $classDate)
             ->where('time_slot', $validated['time_slot'])
             ->exists();
 
         if ($isBusy) {
-            return back()
+            return redirect()
+                ->route('master-class.create')
                 ->withErrors([
                     'time_slot' => 'Это время уже занято другим мастер-классом. Выберите другой слот.',
                 ])
@@ -93,7 +98,7 @@ class MasterClassController extends Controller
             'leader_id' => auth()->id(),
             'title' => $validated['title'],
             'description' => $validated['description'],
-            'class_date' => $validated['class_date'],
+            'class_date' => $classDate,
             'time_slot' => $validated['time_slot'],
             'capacity' => $validated['capacity'],
             'price' => $validated['price'],
