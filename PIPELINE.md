@@ -88,6 +88,7 @@ vendor/bin/pint
 - `TELEGRAM_BOT_TOKEN`;
 - `TELEGRAM_CHAT_ID`.
 
+Notification check completed.
 Если секреты не настроены, сообщение выводится в лог пайплайна.
 
 ## Что приложить преподавателю
