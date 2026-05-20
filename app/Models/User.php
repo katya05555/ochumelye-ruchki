@@ -34,7 +34,7 @@ class User extends Authenticatable
 
     public function isLeader(): bool
     {
-    return $this->role === 'leader';
+        return $this->role === 'leader';
     }
 
     public function isVisitor(): bool
